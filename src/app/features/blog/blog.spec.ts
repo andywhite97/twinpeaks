@@ -56,13 +56,17 @@ describe('Journal and subscription flows', () => {
     expect(c.done()).toBeTrue();
   });
   it('sanitizes rendered article HTML and links to matching solutions', () => {
-    const content = { state: 'ready', post: { title: 'Example', excerpt: '', body: '<p>Safe text</p><img src=x onerror="alert(1)"><script>alert(2)</script>', solutions: [{ id: 1, title: 'Network Infrastructure' }], published_at: '2026-11-12T00:00:00Z' } };
+    const content = { state: 'ready', post: { title: 'Example', slug: 'example', excerpt: '', body: '<p>Safe text</p><img src=x onerror="alert(1)"><script>alert(2)</script>', solutions: [{ id: 1, title: 'Network Infrastructure' }], published_at: '2026-11-12T00:00:00Z' } };
     TestBed.overrideProvider(ActivatedRoute, { useValue: { snapshot: { data: { content } }, data: of({ content }) } });
     const fixture = TestBed.createComponent(Article); fixture.detectChanges();
     http = TestBed.inject(HttpTestingController);
     http.expectOne(url('solutions/')).flush([]);
     expect(fixture.nativeElement.querySelector('.article-body script')).toBeNull();
     expect(fixture.nativeElement.querySelector('.article-body img').hasAttribute('onerror')).toBeFalse();
+    const articleBody = fixture.nativeElement.querySelector('.article-body');
+    const sharePanel = fixture.nativeElement.querySelector('app-article-share');
+    expect(articleBody.nextElementSibling).toBe(sharePanel);
+    expect(sharePanel.querySelector('a').textContent.trim()).toBe('Share on WhatsApp');
     expect(fixture.componentInstance.solutionPath('Network Infrastructure')).toEqual(['/solutions', 'network-infrastructure']);
   });
 });
