@@ -66,7 +66,7 @@ describe('Journal and subscription flows', () => {
     const articleBody = fixture.nativeElement.querySelector('.article-body');
     const sharePanel = fixture.nativeElement.querySelector('app-article-share');
     expect(articleBody.nextElementSibling).toBe(sharePanel);
-    expect(sharePanel.querySelector('a').textContent.trim()).toBe('Share on WhatsApp');
+    expect(sharePanel.querySelector('summary').getAttribute('aria-label')).toBe('WhatsApp sharing options');
     expect(fixture.componentInstance.solutionPath('Network Infrastructure')).toEqual(['/solutions', 'network-infrastructure']);
   });
 });
